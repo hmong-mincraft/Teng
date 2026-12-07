@@ -87,8 +87,8 @@ dialog pre{margin:0;max-height:60vh;overflow:auto;font:12.5px/1.5 ui-monospace,m
 
 <dialog id="dlgFile"><div class="h"><b id="fPath"></b><button id="fAsk">ถามเรื่องไฟล์นี้</button><button id="fClose">ปิด</button></div><div class="c"><pre id="fBody"></pre></div></dialog>
 <dialog id="dlgSet"><div class="h"><b>ตั้งค่า</b><button id="sClose">ปิด</button></div><div class="c">
-  <label>Anthropic API key (เก็บในเบราว์เซอร์ของน้องเท่านั้น และส่งตรงไปที่ api.anthropic.com)
-    <input id="key" type="password" placeholder="sk-ant-..." autocomplete="off"></label>
+  <label>รหัสผ่านเข้าใช้งาน (APP_PASSCODE ที่ตั้งไว้ใน Cloudflare Worker)
+    <input id="key" type="password" placeholder="รหัสผ่านของน้อง" autocomplete="off"></label>
   <label>โมเดล<input id="model" list="models"><datalist id="models"><option value="claude-sonnet-5-5"><option value="claude-opus-5-5"><option value="claude-haiku-5-5"></datalist></label>
   <label>System prompt<textarea class="s" id="sys" rows="6"></textarea></label>
   <div class="hint" style="text-align:left">⚠ คีย์จะอยู่ใน localStorage ของเบราว์เซอร์ อย่าเปิดไฟล์นี้บนเครื่องที่ไม่ใช่ของน้อง และอย่าเอาไปโฮสต์สาธารณะพร้อมคีย์ — ถ้าจะใช้งานจริงให้ทำ backend มาคั่นกลาง</div>
@@ -249,9 +249,9 @@ function expandMentions(text){
 }
 
 async function streamOnce(body, onText){
-  const res = await fetch('https://api.anthropic.com/v1/messages',{
+  const res = await fetch('https://withered-silence-5de9.hmongthor9959.workers.dev',{
     method:'POST', signal:abortCtl.signal,
-    headers:{'content-type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    headers:{'content-type':'application/json','x-passcode':cfg.key},
     body:JSON.stringify(body)
   });
   if (!res.ok){
