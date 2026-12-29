@@ -420,7 +420,7 @@ const NETHER_FILE = "nether.json";
 const SB_URL = "https://wlhojoxwdtlzipkpocun.supabase.co/rest/v1/nether_addons";
 const SB_KEY = "sb_publishable_hoJPlSSnVVJhZgqrSWgw1A_DId92dxn";
 async function sbList(){
-  const r = await fetch(SB_URL + "?select=*&order=created_at.desc&limit=500", { headers: { apikey: SB_KEY }, cache: "no-store" });
+  const r = await fetch(SB_URL + "?select=id,name,category,version,size,description,url,created_at&order=created_at.desc&limit=500", { headers: { apikey: SB_KEY }, cache: "no-store" });
   if (!r.ok) throw new Error("sb " + r.status);
   return (await r.json()).map(x => ({ id: x.id, n: x.name, c: x.category, v: x.version, s: x.size, d: x.description, u: x.url, i: "", sb: true }));
 }
