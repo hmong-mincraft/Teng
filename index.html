@@ -443,8 +443,8 @@ function remember(id, k){
   setTimeout(() => render(), EDIT_MS + 500);
 }
 function ownerPw(){
-  let p = ""; try { p = sessionStorage.getItem(OWNER_PW) || ""; } catch (e) {}
-  if (!p) { p = (prompt("ใส่รหัสผ่านเจ้าของเว็บ (ที่ตั้งไว้ใน Supabase)") || "").trim(); try { if (p) sessionStorage.setItem(OWNER_PW, p); } catch (e) {} }
+  let p = ""; try { p = localStorage.getItem(OWNER_PW) || ""; } catch (e) {}
+  if (!p) { p = (prompt("ใส่รหัสผ่านเจ้าของเว็บ (ที่ตั้งไว้ใน Supabase)") || "").trim(); try { if (p) localStorage.setItem(OWNER_PW, p); } catch (e) {} }
   return p;
 }
 async function sbRpc(fn, args){
@@ -469,7 +469,7 @@ function sbAuth(id){
 function sbErr(e){
   const m = e && e.message;
   if (m === "expired") return "เกิน 5 นาทีแล้ว แก้ไขแอดออนนี้ไม่ได้";
-  if (m === "bad_owner") { try { sessionStorage.removeItem(OWNER_PW); } catch (_) {} return "รหัสผ่านเจ้าของไม่ถูกต้อง"; }
+  if (m === "bad_owner") { try { localStorage.removeItem(OWNER_PW); } catch (_) {} return "รหัสผ่านเจ้าของไม่ถูกต้อง"; }
   if (m === "bad_file") return FILE_MSG;
   if (m === "no_pw") return "ยังไม่ได้ใส่รหัสผ่านเจ้าของ";
   return "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง";
@@ -947,7 +947,7 @@ window.addEventListener("hashchange", () => { if (location.hash === "#admin-teng
 let draftList = null;
 try {
   if (location.hash === "#admin-tengmincraft") localStorage.setItem(ADMIN, "1");
-  if (location.hash === "#logout") { localStorage.removeItem(ADMIN); localStorage.removeItem(TOKEN_KEY); }
+  if (location.hash === "#logout") { localStorage.removeItem(ADMIN); localStorage.removeItem(OWNER_PW); localStorage.removeItem(TOKEN_KEY); }
   canEdit = localStorage.getItem(ADMIN) === "1" && location.hash !== "#logout";
   if (canEdit) {
     const d = JSON.parse(localStorage.getItem(DRAFT) || "null");
