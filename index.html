@@ -1958,7 +1958,7 @@ render();
     var VS="attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
     var FS=[
       "precision highp float;",
-      "uniform sampler2D tex;uniform vec2 res;uniform float t;uniform float night,warm;uniform vec3 moon;",
+      "uniform sampler2D tex;uniform vec2 res;uniform float t;uniform float night,warm;uniform vec3 moon,sun;",
       "uniform vec4 U0["+N+"],U1["+N+"],U2["+N+"],E0["+M+"],E1["+M+"],E2["+M+"];",
       "void main(){",
       "  vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y); vec2 q=p;",
@@ -1990,6 +1990,9 @@ render();
       "  vec2 md=abs(p-moon.xy); float sq=max(md.x,md.y);",
       "  col.rgb+=vec3(.25,.3,.45)*(1.-smoothstep(12.,40.,length(p-moon.xy)))*sky*moon.z;",
       "  col.rgb=mix(col.rgb,vec3(.93,.95,.86),step(sq,13.)*sky*moon.z);",
+      "  vec2 sd=abs(p-sun.xy); float ss=max(sd.x,sd.y);",
+      "  col.rgb+=vec3(.55,.40,.05)*(1.-smoothstep(12.,46.,length(p-sun.xy)))*sky*sun.z;",
+      "  col.rgb=mix(col.rgb,mix(vec3(1.,.64,.05),vec3(1.,.93,.25),step(ss,10.)),step(ss,15.)*sky*sun.z);",
       "  gl_FragColor=col;",
       "}"
     ].join("\n");
@@ -2009,7 +2012,7 @@ render();
     gl.uniform2f(U("res"),SZ,SZ); gl.uniform1i(U("tex"),0);
     gl.uniform4fv(U("U0"),u0);gl.uniform4fv(U("U1"),u1);gl.uniform4fv(U("U2"),u2);
     gl.uniform4fv(U("E0"),e0);gl.uniform4fv(U("E1"),e1);gl.uniform4fv(U("E2"),e2);
-    var uT=U("t"), uN=U("night"), uW=U("warm"), uM=U("moon"), ready=false;
+    var uT=U("t"), uN=U("night"), uW=U("warm"), uM=U("moon"), uS=U("sun"), ready=false;
     var rs=document.documentElement.style, cssNum=function(k){return parseFloat(rs.getPropertyValue(k))||0;};
     var image=new Image();
     image.onload=function(){
@@ -2044,6 +2047,8 @@ render();
         gl.uniform1f(uN,n); gl.uniform1f(uW,cssNum("--w"));
         var mp=Math.min(1,Math.max(0,(m-4)/92));
         gl.uniform3f(uM, 20+216*mp, 100-72*Math.sin(Math.PI*mp), n);
+        var sq=Math.min(1,Math.max(0,(cssNum("--sx")-4)/92));
+        gl.uniform3f(uS, 20+216*sq, 24-7*Math.sin(Math.PI*sq), cssNum("--so")*(1-n));
         gl.uniform1f(uT,(now-t0)/1000); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
         for(var i=0;i<cs.length;i++){
           var r=cs[i].getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) continue;
